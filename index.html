@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sweet Bonanza — RTP e versões comparadas</title>
+<meta name="description" content="RTP, volatilidade e diferenças entre Sweet Bonanza, Xmas, Dice e 1000x: tabela comparativa e calculadora de retorno.">
+<style>
+:root{--bg:#120d16;--card:#1c1420;--line:#2e2233;--ink:#f5eef7;--mut:#a894b0;--acc:#e86fa8;--good:#6fcf97}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:22px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font:600 clamp(24px,3.6vw,34px)/1.2 Georgia,serif;margin:0 0 6px;letter-spacing:-.02em}
+.lede{color:var(--mut);margin:0 0 22px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+h2{font:600 18px/1.3 Georgia,serif;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+tbody tr:hover{background:#160f1a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+input{width:100%;padding:10px;border-radius:7px;border:1px solid var(--line);background:#0d0910;color:var(--ink);font-size:15px}
+.res{margin-top:14px;padding:13px;background:#0d0910;border:1px solid var(--line);border-radius:8px}
+.res b{font-size:20px;display:block}
+.res span{color:var(--mut);font-size:13px}
+footer{color:var(--mut);font-size:13px;margin-top:22px;border-top:1px solid var(--line);padding-top:15px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Sweet Bonanza: RTP e versões</h1>
+  <p class="lede">O mesmo jogo aparece em quatro versões. Elas não pagam igual — a tabela mostra a diferença.</p>
+
+  <div class="card">
+    <h2>Comparativo de versões</h2>
+    <table>
+      <thead><tr><th>Versão</th><th>RTP</th><th>Volatilidade</th><th>Ganho máx.</th></tr></thead>
+      <tbody id="versions"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Calculadora de retorno</h2>
+    <div class="grid">
+      <div><label for="stake">Aposta por giro</label><input id="stake" type="number" value="2" min="0.1" step="0.1"></div>
+      <div><label for="spins">Giros</label><input id="spins" type="number" value="1000" min="1" step="100"></div>
+      <div><label for="rtp">RTP (%)</label><input id="rtp" type="number" value="96.48" min="80" max="100" step="0.01"></div>
+    </div>
+    <div class="res" id="res"></div>
+  </div>
+
+  <footer>
+    RTP declarado pela Pragmatic Play e pode variar por configuração de cassino.
+    Guia completo: <a href="https://guiabonanza.top/?utm_source=github&utm_medium=demo">guiabonanza.top</a>.
+  </footer>
+</div>
+<script>
+const VERSIONS = [
+  { name: 'Sweet Bonanza',        rtp: 96.48, vol: 'Alta',  max: '21.100x' },
+  { name: 'Sweet Bonanza Xmas',   rtp: 96.49, vol: 'Alta',  max: '21.100x' },
+  { name: 'Sweet Bonanza Dice',   rtp: 96.51, vol: 'Alta',  max: '21.100x' },
+  { name: 'Sweet Bonanza 1000',   rtp: 96.50, vol: 'Alta',  max: '25.000x' }
+];
+
+document.getElementById('versions').innerHTML = VERSIONS.map(v =>
+  `<tr><td>${v.name}</td><td>${v.rtp.toFixed(2)}%</td><td>${v.vol}</td><td>${v.max}</td></tr>`
+).join('');
+
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function calc() {
+  const stake = Number($('stake').value) || 0;
+  const spins = Number($('spins').value) || 0;
+  const rtp = Number($('rtp').value) || 0;
+  const total = stake * spins;
+  const back = total * rtp / 100;
+  $('res').innerHTML =
+    `<span>Total apostado</span><b>${fmt(total)}</b>` +
+    `<span>Retorno esperado: ${fmt(back)} · Custo teórico: ${fmt(total - back)}</span>`;
+}
+['stake', 'spins', 'rtp'].forEach(id => $(id).addEventListener('input', calc));
+calc();
+</script>
+</body>
+</html>
